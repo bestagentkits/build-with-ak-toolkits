@@ -66,9 +66,6 @@ jobs:
           pnpm check:drift
           pnpm test:base
 
-      - name: Build packages
-        run: pnpm build
-
       - name: Determine target SemVer version
         id: versioning
         run: |
@@ -90,6 +87,14 @@ jobs:
 
           echo "version=$TARGET_VERSION" >> "$GITHUB_OUTPUT"
           echo "Target Release Version: $TARGET_VERSION"
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Check the built CLI reports the release version
+        env:
+          TARGET_VERSION: ${{ steps.versioning.outputs.version }}
+        run: test "$(node dist/cli/main.js --version)" = "$TARGET_VERSION"
 
       - name: Generate Changelog & Release Notes
         run: |

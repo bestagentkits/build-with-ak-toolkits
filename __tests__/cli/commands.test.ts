@@ -32,9 +32,7 @@ function makeContext(tmpDir: string, mockFetch: ReturnType<typeof vi.fn>): Harne
     output: out,
     clientFactory: (config) =>
       new BuildWithAkClient({
-        apiKey: config.apiKey,
-        environment: config.environment,
-        capabilities: config.capabilities,
+        ...config,
         fetch: mockFetch as unknown as typeof fetch,
       }),
   });

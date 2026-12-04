@@ -16,6 +16,8 @@ import { runPush } from './commands/push';
 import { runSubmit } from './commands/submit';
 import type { TemplateId } from '../contracts/templates';
 import type { MediaKind } from '../client/client';
+// Bundled at build time, so the published binary reports its own release version.
+import packageJson from '../../package.json';
 
 interface GlobalOptions {
   json?: boolean;
@@ -41,11 +43,16 @@ export function buildProgram(): Command {
   program
     .name('build-with-ak')
     .description('CLI for submitting and customizing showcase layouts on Build with AK (agentkit.best)')
-    .version('1.0.0')
+    .version(packageJson.version)
     .option('--json', 'emit machine-readable JSON output')
     .option('--no-color', 'disable colored output')
     .option('--api-key <key>', 'AgentKit customer API key (ck_live_...) — overrides AGENTKIT_API_KEY')
-    .option('--env <environment>', 'target environment: staging | production');
+    .option('--env <environment>', 'target environment: staging | production')
+    .addHelpText(
+      'after',
+      '\nCredentials: --api-key or AGENTKIT_API_KEY (customer key) wins; otherwise AGENTKIT_ACCESS_TOKEN\n' +
+        '(delegated OAuth token with build-with-ak:* scope, environment only). Missing or invalid credentials exit 3.',
+    );
 
   program
     .command('init')

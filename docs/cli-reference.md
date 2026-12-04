@@ -10,6 +10,18 @@
 | `--no-color` | Disable ANSI colors (auto-disabled in non-TTY) |
 | `--api-key <key>` | Customer API key (overrides `AGENTKIT_API_KEY`) |
 | `--env <staging\|production>` | Target environment (overrides `AGENTKIT_ENV`) |
+| `--version` | Print the installed package version |
+
+## Environment variables
+
+| Variable | Description |
+|---|---|
+| `AGENTKIT_API_KEY` | Customer API key (`ck_live_...`), sent as `x-api-key` |
+| `AGENTKIT_ACCESS_TOKEN` | Delegated `build-with-ak:*` OAuth access token, sent as `Authorization: Bearer`. Used only when no API key is set (`--api-key` and `AGENTKIT_API_KEY` win). Environment only, never a flag; never printed |
+| `AGENTKIT_ENV` | `staging` or `production` (default) |
+| `AGENTKIT_TARGET_EXTENSIONS` | `1` enables target-contract endpoints (`slug check`, `media list`) |
+
+Credentials are trimmed, and a blank value counts as unset. A command that needs the API exits `3` when it finds no credential, or when the credential contains whitespace or control characters (the error names the variable, never the value). A token issued for the other environment is rejected by the API with `401`; match `AGENTKIT_ENV` to the token.
 
 ## Exit codes
 

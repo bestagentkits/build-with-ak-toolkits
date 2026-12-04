@@ -35,6 +35,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Check the built CLI reports the package version
+        run: test "$(node dist/cli/main.js --version)" = "$(node -p "require('./package.json').version")"
+
   deploy:
     name: Deploy to Cloudflare Workers
     needs: build-and-test

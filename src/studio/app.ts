@@ -14,7 +14,9 @@ function renderHeader(ctx: CliContext, state: StudioState): string {
   const env = ctx.resolveEnvironment();
   let maskedKey = 'no-key';
   try {
-    maskedKey = maskKey(ctx.resolveApiKey());
+    const credential = ctx.resolveCredential();
+    // A delegated access token is a bearer secret: label it, never echo any part of it.
+    maskedKey = credential.apiKey ? maskKey(credential.apiKey) : 'delegated access token';
   } catch {
     maskedKey = 'no-key';
   }
