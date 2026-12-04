@@ -21,7 +21,7 @@
 | `AGENTKIT_ENV` | `staging` or `production` (default) |
 | `AGENTKIT_TARGET_EXTENSIONS` | `1` enables target-contract endpoints (`slug check`, `media list`) |
 
-A command that needs the API and finds no credential exits `3`.
+Credentials are trimmed, and a blank value counts as unset. A command that needs the API exits `3` when it finds no credential, or when the credential contains whitespace or control characters (the error names the variable, never the value). A token issued for the other environment is rejected by the API with `401`; match `AGENTKIT_ENV` to the token.
 
 ## Exit codes
 

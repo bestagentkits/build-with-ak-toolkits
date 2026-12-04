@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -35,7 +35,7 @@ describe('CLI auth resolution', () => {
     const ctx = new CliContext({ cwd: dir, output: quietOutput() });
     let caught: unknown;
     try {
-      ctx.resolveApiKey();
+      ctx.resolveCredential();
     } catch (error) {
       caught = error;
     }
@@ -58,6 +58,38 @@ describe('CLI auth resolution', () => {
     vi.stubEnv('AGENTKIT_API_KEY', 'ck_live_env');
     expect(new CliContext({ cwd: dir, output: quietOutput() }).resolveCredential())
       .toEqual({ apiKey: 'ck_live_env' });
+  });
+
+  it('treats a blank API key as unset so the delegated token is used', () => {
+    vi.stubEnv('AGENTKIT_ACCESS_TOKEN', `  ${DELEGATED_TOKEN}\n`);
+    vi.stubEnv('AGENTKIT_API_KEY', '   ');
+    expect(new CliContext({ cwd: dir, apiKey: '', output: quietOutput() }).resolveCredential())
+      .toEqual({ delegatedAccessToken: DELEGATED_TOKEN });
+  });
+
+  it('falls back to AGENTKIT_API_KEY when --api-key is empty and trims it', () => {
+    vi.stubEnv('AGENTKIT_API_KEY', ' ck_live_env ');
+    expect(new CliContext({ cwd: dir, apiKey: '', output: quietOutput() }).resolveCredential())
+      .toEqual({ apiKey: 'ck_live_env' });
+  });
+
+  it.each([
+    ['AGENTKIT_ACCESS_TOKEN', 'tok\u0007en-secret-value'],
+    ['AGENTKIT_ACCESS_TOKEN', 'tok\r\nInjected: header-secret-value'],
+    ['AGENTKIT_API_KEY', 'ck_live_has space-secret-value'],
+  ])('rejects a %s value with invalid characters with exit 3, naming the source but not the value', (name, value) => {
+    vi.stubEnv(name, value);
+    let caught: unknown;
+    try {
+      new CliContext({ cwd: dir, output: quietOutput() }).resolveCredential();
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(BuildWithAkAuthError);
+    const message = (caught as Error).message;
+    expect(message).toContain(name);
+    expect(message).not.toContain('secret-value');
+    expect(handleCommandError(quietOutput(), caught)).toBe(EXIT_CODES.AUTH_ERROR);
   });
 
   it('reports the package.json version', () => {
@@ -108,6 +140,24 @@ describe('CLI auth process behaviour', () => {
     expect(request.headers['x-api-key']).toBeUndefined();
     expect(result.stdout).not.toContain(DELEGATED_TOKEN);
     expect(result.stderr).not.toContain(DELEGATED_TOKEN);
+  });
+
+  it('refuses a delegated token with a control character before any request and never prints it', () => {
+    const malformed = `${DELEGATED_TOKEN}\u0001tail`;
+    const result = run(['listings', '--json', '--env', 'staging'], { AGENTKIT_ACCESS_TOKEN: malformed });
+    expect(result.status).toBe(EXIT_CODES.AUTH_ERROR);
+    expect(existsSync(join(dir, 'request.json'))).toBe(false);
+    expect(result.stdout).not.toContain(DELEGATED_TOKEN);
+    expect(result.stderr).not.toContain(DELEGATED_TOKEN);
+    const envelope = JSON.parse(result.stdout) as { error: { code: string; message: string } };
+    expect(envelope.error.code).toBe('AUTH_FAILED');
+    expect(envelope.error.message).toContain('AGENTKIT_ACCESS_TOKEN');
+  });
+
+  it('mentions AGENTKIT_ACCESS_TOKEN in --help', () => {
+    const result = run(['--help'], {});
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('AGENTKIT_ACCESS_TOKEN');
   });
 
   it('sends an explicit API key instead of the delegated token', () => {

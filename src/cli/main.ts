@@ -47,7 +47,12 @@ export function buildProgram(): Command {
     .option('--json', 'emit machine-readable JSON output')
     .option('--no-color', 'disable colored output')
     .option('--api-key <key>', 'AgentKit customer API key (ck_live_...) — overrides AGENTKIT_API_KEY')
-    .option('--env <environment>', 'target environment: staging | production');
+    .option('--env <environment>', 'target environment: staging | production')
+    .addHelpText(
+      'after',
+      '\nCredentials: --api-key or AGENTKIT_API_KEY (customer key) wins; otherwise AGENTKIT_ACCESS_TOKEN\n' +
+        '(delegated OAuth token with build-with-ak:* scope, environment only). Missing or invalid credentials exit 3.',
+    );
 
   program
     .command('init')

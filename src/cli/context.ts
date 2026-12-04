@@ -13,8 +13,23 @@ export type ClientFactoryConfig = ClientCredential & {
 export const ACCESS_TOKEN_ENV = 'AGENTKIT_ACCESS_TOKEN';
 
 const MISSING_CREDENTIAL_MESSAGE =
-  'Missing API key. Set AGENTKIT_API_KEY (ck_live_...) or pass --api-key. Generate one from your Customer Dashboard at agentkit.best. ' +
+  'Missing credential. Set AGENTKIT_API_KEY (ck_live_...) or pass --api-key. Generate one from your Customer Dashboard at agentkit.best. ' +
   `A caller holding a delegated build-with-ak OAuth access token can set ${ACCESS_TOKEN_ENV} instead.`;
+
+/** Visible ASCII only: anything else cannot travel in an HTTP header and must never reach an error message. */
+const CREDENTIAL_PATTERN = /^[\x21-\x7e]+$/;
+
+/** Trims a credential and treats an empty result as absent; rejects (exit 3) a value that is not a valid header token, naming only its source. */
+function normalizeCredential(value: string | undefined, source: string): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+  if (!CREDENTIAL_PATTERN.test(trimmed)) {
+    throw new BuildWithAkAuthError(
+      `The credential from ${source} contains whitespace or control characters and cannot be sent. Copy the value again without line breaks or spaces.`,
+    );
+  }
+  return trimmed;
+}
 
 export type ClientFactory = (config: ClientFactoryConfig) => BuildWithAkClient;
 
@@ -65,31 +80,20 @@ export class CliContext {
     return process.env.AGENTKIT_TARGET_EXTENSIONS === '1';
   }
 
-  /** Customer API key from `--api-key` or `AGENTKIT_API_KEY`; throws an auth error (exit 3) when neither is set. */
-  resolveApiKey(): string {
-    const key = this.explicitApiKeyOrEnv();
-    if (!key) {
-      throw new BuildWithAkAuthError(MISSING_CREDENTIAL_MESSAGE);
-    }
-    return key;
-  }
-
   /**
    * Credential for API calls. An explicit customer API key (`--api-key` or
-   * `AGENTKIT_API_KEY`) wins; otherwise a delegated OAuth access token from
+   * `AGENTKIT_API_KEY`, trimmed; an empty value counts as unset) wins; otherwise a delegated OAuth access token from
    * `AGENTKIT_ACCESS_TOKEN` is sent as a Bearer token. Throws an auth error
    * (exit 3) when neither is available.
    */
   resolveCredential(): ClientCredential {
-    const apiKey = this.explicitApiKeyOrEnv();
+    const apiKey =
+      normalizeCredential(this.explicitApiKey, '--api-key') ??
+      normalizeCredential(process.env.AGENTKIT_API_KEY, 'AGENTKIT_API_KEY');
     if (apiKey) return { apiKey };
-    const delegatedAccessToken = process.env[ACCESS_TOKEN_ENV]?.trim();
+    const delegatedAccessToken = normalizeCredential(process.env[ACCESS_TOKEN_ENV], ACCESS_TOKEN_ENV);
     if (delegatedAccessToken) return { delegatedAccessToken };
     throw new BuildWithAkAuthError(MISSING_CREDENTIAL_MESSAGE);
-  }
-
-  private explicitApiKeyOrEnv(): string | undefined {
-    return this.explicitApiKey ?? process.env.AGENTKIT_API_KEY;
   }
 
   createClient(capabilities?: { targetExtensions?: boolean }): BuildWithAkClient {
