@@ -43,9 +43,7 @@ describe('Phase 6: Staging E2E lifecycle (init → validate → upload → push 
       output: new OutputWriter({ json: true, sink }),
       clientFactory: (config) =>
         new BuildWithAkClient({
-          apiKey: config.apiKey,
-          environment: config.environment,
-          capabilities: config.capabilities,
+          ...config,
           fetch: mockFetch as unknown as typeof fetch,
         }),
     });

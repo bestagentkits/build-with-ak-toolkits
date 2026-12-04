@@ -1,12 +1,20 @@
 import { BuildWithAkClient, type BuildWithAkEnvironment } from '../client/client';
+import { BuildWithAkAuthError } from '../client/errors';
+import type { ClientCredential } from '../client/transport';
 import { ProjectStore } from '../project/project-store';
 import { OutputWriter } from './output';
 
-export interface ClientFactoryConfig {
-  apiKey: string;
+export type ClientFactoryConfig = ClientCredential & {
   environment: BuildWithAkEnvironment;
   capabilities?: { targetExtensions?: boolean };
-}
+};
+
+/** Environment variable carrying a delegated OAuth access token (never accepted from argv). */
+export const ACCESS_TOKEN_ENV = 'AGENTKIT_ACCESS_TOKEN';
+
+const MISSING_CREDENTIAL_MESSAGE =
+  'Missing API key. Set AGENTKIT_API_KEY (ck_live_...) or pass --api-key. Generate one from your Customer Dashboard at agentkit.best. ' +
+  `A caller holding a delegated build-with-ak OAuth access token can set ${ACCESS_TOKEN_ENV} instead.`;
 
 export type ClientFactory = (config: ClientFactoryConfig) => BuildWithAkClient;
 
@@ -57,19 +65,36 @@ export class CliContext {
     return process.env.AGENTKIT_TARGET_EXTENSIONS === '1';
   }
 
+  /** Customer API key from `--api-key` or `AGENTKIT_API_KEY`; throws an auth error (exit 3) when neither is set. */
   resolveApiKey(): string {
-    const key = this.explicitApiKey ?? process.env.AGENTKIT_API_KEY;
+    const key = this.explicitApiKeyOrEnv();
     if (!key) {
-      throw new Error(
-        'Missing API key. Set AGENTKIT_API_KEY (ck_live_...) or pass --api-key. Generate one from your Customer Dashboard at agentkit.best.'
-      );
+      throw new BuildWithAkAuthError(MISSING_CREDENTIAL_MESSAGE);
     }
     return key;
   }
 
+  /**
+   * Credential for API calls. An explicit customer API key (`--api-key` or
+   * `AGENTKIT_API_KEY`) wins; otherwise a delegated OAuth access token from
+   * `AGENTKIT_ACCESS_TOKEN` is sent as a Bearer token. Throws an auth error
+   * (exit 3) when neither is available.
+   */
+  resolveCredential(): ClientCredential {
+    const apiKey = this.explicitApiKeyOrEnv();
+    if (apiKey) return { apiKey };
+    const delegatedAccessToken = process.env[ACCESS_TOKEN_ENV]?.trim();
+    if (delegatedAccessToken) return { delegatedAccessToken };
+    throw new BuildWithAkAuthError(MISSING_CREDENTIAL_MESSAGE);
+  }
+
+  private explicitApiKeyOrEnv(): string | undefined {
+    return this.explicitApiKey ?? process.env.AGENTKIT_API_KEY;
+  }
+
   createClient(capabilities?: { targetExtensions?: boolean }): BuildWithAkClient {
     return this.clientFactory({
-      apiKey: this.resolveApiKey(),
+      ...this.resolveCredential(),
       environment: this.resolveEnvironment(),
       capabilities,
     });

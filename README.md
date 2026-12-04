@@ -42,6 +42,10 @@ build-with-ak push --yes
 build-with-ak submit --yes
 ```
 
+Requires Node.js 22 or newer.
+
+**Delegated OAuth access token.** A launcher that already holds a delegated `build-with-ak:*` OAuth access token can export it as `AGENTKIT_ACCESS_TOKEN` instead of a customer API key; the CLI sends it as `Authorization: Bearer`. An explicit `--api-key` or `AGENTKIT_API_KEY` always wins. The token is read only from the environment (there is no flag, so it never appears in argv or shell history) and is never printed. Match `AGENTKIT_ENV` to the environment the token was issued for. With neither credential set, API commands exit `3` (auth).
+
 Every command accepts `--json` for machine-readable `{ ok, data?, error? }` output and standardized exit codes (`0` ok, `2` validation, `3` auth, `4` not found, `5` CAS conflict, `6` network).
 
 Author `video`, `activities`, and `pulse` in `build-with-ak.json` using the existing validate/preview/push workflow. Activities start empty; add only real product updates with valid dates and optional safe public HTTPS links. Pulse accepts only a title alongside its type. Monitoring uses the published listing's `websiteUrl` and upstream server cron; local previews contain no check history or invented health metrics. See [Block Schemas](docs/block-schemas.md) for fields and limits. There are no dedicated Activities, Pulse, or cron CLI commands.

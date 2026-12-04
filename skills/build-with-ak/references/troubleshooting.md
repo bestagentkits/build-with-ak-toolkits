@@ -36,7 +36,7 @@ In the Terminal Studio, a 409 opens the conflict modal (Load Remote / Keep Mine 
 
 ## Auth (exit code 3)
 
-- Ensure `AGENTKIT_API_KEY` is set to a `ck_live_...` key from the Customer Dashboard.
+- Ensure `AGENTKIT_API_KEY` is set to a `ck_live_...` key from the Customer Dashboard, or, for a launcher holding a delegated OAuth access token, set `AGENTKIT_ACCESS_TOKEN` (an API key wins when both are set). A missing credential also exits 3.
 - Match `AGENTKIT_ENV` (`staging` vs `production`) to the environment your key belongs to.
 
 ## Target-only features
