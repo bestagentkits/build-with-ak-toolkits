@@ -4,18 +4,6 @@ All notable changes to `@bestagentkits/build-with-ak` will be documented in this
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### 🚀 Features
-
-- feat(cli): accept a delegated OAuth access token from `AGENTKIT_ACCESS_TOKEN`; an explicit `--api-key` or `AGENTKIT_API_KEY` still wins, and the token is never read from argv or printed
-
-### 🐛 Bug Fixes
-
-- fix(cli): exit 3 (auth) instead of 2 when no credential is configured
-- fix(cli): report the installed package version from `--version`
-- fix: declare `engines.node >=22` in package.json
-
 ## [1.1.0] - 2026-10-15
 
 ### 🚀 Features
