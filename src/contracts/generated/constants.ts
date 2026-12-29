@@ -136,6 +136,7 @@ export const RESERVED_DIRECTORY_SLUGS = [
   'sitemap', 'rss', 'feed', 'blog', 'docs', 'pricing', 'changelog', 'leaderboard',
   'terms', 'privacy', 'assets', 'static', 'images', 'media', 'cdn',
   'instructions', 'guide', 'guides', 'tutorial', 'tutorials', 'help',
+  'listing', 'listings',
 ] as const;
 
 // Slug format: lowercase alphanumerics separated by single hyphens.

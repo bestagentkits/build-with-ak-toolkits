@@ -56,6 +56,11 @@ describe('Phase 1: Listing Schema Boundaries & Split Validation', () => {
     expect(result.success).toBe(false);
   });
 
+  it.each(['listing', 'listings'])('upsertListingDraftSchema rejects the reserved slug "%s"', (slug) => {
+    const result = upsertListingDraftSchema.safeParse({ ...validWireListing, slug });
+    expect(result.success).toBe(false);
+  });
+
   it('authoringDraftSchema permits permissive local drafts with empty optional fields', () => {
     const inProgressDraft = {
       name: 'Draft App',

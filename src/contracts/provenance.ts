@@ -3,15 +3,15 @@
  * Pinned Base Contract Provenance Metadata
  */
 
-export const COMMITTED_UPSTREAM_SHA = '6e548457dba509a39f875cb3fceffb2a5f722a1a';
+export const COMMITTED_UPSTREAM_SHA = '81a54db1ea8692423554d6cdc2cd02758e1ee3a5';
 export const UPSTREAM_REPO = 'bestagentkits/ak-web';
-export const SNAPSHOT_TIMESTAMP = '2026-09-12T09:36:01.505Z';
+export const SNAPSHOT_TIMESTAMP = '2026-12-29T17:10:08.505Z';
 
 export const SCHEMA_DIGESTS = {
-  "constants.ts": "6d3ab5a51bc9a95a2f9d840199028367c97bcac6ee5703105e3d8b282a5b7fa6",
+  "constants.ts": "715419b6083c91518e85e0585dd6373065153ff7279ddf654ef0bdf8f9d40c30",
   "blocks-schema.ts": "42ebf93816caa5b22f83b6828a62084fa5b9c99d44daa2ea4e6d50eb87ea05a1",
   "activity-url.ts": "82c2df3b3c9e19fb845880542f98b23a34ac96d49d09f2734a7ef01f4aa91e4d",
-  "validation.ts": "7165cfa45b15a584af3f13e57318aa0006b105f0f4bb7738b0a8463fb623c680",
+  "validation.ts": "33223b59343e5b0e9d852d0c1f19378c0b0c0cb9126f4a80a7baf3f3dde6bd1c",
   "slug.ts": "e0737935acdca5876ebf5428bff6928b8ea4668c5f1e5147216581293ad46bc8",
   "media-contract.ts": "c6184a96dfdd064a6edd52e0d463b7a04ad2b8eb32959b36ba428cb184153f22"
 } as const;

@@ -74,3 +74,25 @@ export const adminModerateListingSchema = z.object({
 });
 
 export type AdminModerateListingInput = z.infer<typeof adminModerateListingSchema>;
+
+/**
+ * Admin claim verification decisions for a listing's submitted revision.
+ * Decisions are bound to `expectedRevisionId` (optimistic concurrency) and the
+ * route resolves the revision + its `contentHash` under a row lock.
+ */
+export const adminClaimDecisionSchema = z.object({
+  decisions: z
+    .array(
+      z.object({
+        blockId: z.string().min(1).max(200),
+        field: z.string().min(1).max(200),
+        status: z.enum(['verified', 'rejected']),
+        note: z.string().max(500).optional(),
+      })
+    )
+    .min(1)
+    .max(100),
+  expectedRevisionId: z.string().uuid().optional(),
+});
+
+export type AdminClaimDecisionInput = z.infer<typeof adminClaimDecisionSchema>;

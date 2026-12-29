@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { execSync } from 'node:child_process';
 
-export const PINNED_COMMIT_SHA = '6e548457dba509a39f875cb3fceffb2a5f722a1a';
+export const PINNED_COMMIT_SHA = '81a54db1ea8692423554d6cdc2cd02758e1ee3a5';
 export const UPSTREAM_REPO = 'bestagentkits/ak-web';
 
 const CONTRACT_FILES = [
