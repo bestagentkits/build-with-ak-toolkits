@@ -6,7 +6,7 @@ import * as path from 'node:path';
 
 describe('Phase 0: Contract Provenance & Drift Gate', () => {
   it('pins the upstream Activities and Pulse contract revision', () => {
-    expect(COMMITTED_UPSTREAM_SHA).toBe('6e548457dba509a39f875cb3fceffb2a5f722a1a');
+    expect(COMMITTED_UPSTREAM_SHA).toBe('81a54db1ea8692423554d6cdc2cd02758e1ee3a5');
   });
 
   it('verifies all generated contract snapshots match their SHA-256 digests', () => {

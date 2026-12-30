@@ -161,7 +161,7 @@ pnpm sync:contracts # re-pin wire schemas from ak-web (intentional contract upgr
 pnpm check:drift    # verify committed snapshots match the pinned commit
 ```
 
-Wire schemas are pinned from [`bestagentkits/ak-web`](https://github.com/bestagentkits/ak-web) at commit `6e548457dba509a39f875cb3fceffb2a5f722a1a` and committed under `src/contracts/generated/` with provenance digests in `src/contracts/provenance.ts`.
+Wire schemas are pinned from [`bestagentkits/ak-web`](https://github.com/bestagentkits/ak-web) at commit `81a54db1ea8692423554d6cdc2cd02758e1ee3a5` and committed under `src/contracts/generated/` with provenance digests in `src/contracts/provenance.ts`.
 
 ---
 
